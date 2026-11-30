@@ -588,11 +588,15 @@ test('early failed gathering banks every collected color once through result, Es
  const game=new AtelierGame(),actions=new Map();game.node=new Node('AtelierGame');game.page=new Node('Page');game.overlay=new Node('Dialogs');game.notices=new Node('Notices');
  game.persist=()=>{};game.toast=()=>{};game.scheduleOnce=()=>{};
  game.accessibility={clear(){actions.clear();},text(){},button(name,action,modal,enabled){if(enabled)actions.set(name,action);},showDialog(){actions.clear();},closeDialog(){},announce(){}};
- game.save={...rules.freshSave(),reduced:true};game.screen='cover';game.render();actions.get('打开小店  →')();assert.equal(game.modal,'welcome-diy');actions.get('自由做一条')();assert.equal(game.screen,'craft');
- const stock=game.save.inventory.slice();game.session={...rules.newSession(91,1),status:'lost',moves:0,collected:[20,10,30,0,0,10]};game.screen='match';game.result();
- assert.deepEqual(game.save.inventory,stock.map((n,i)=>n+(rules.gatheredMaterials(game.session)[game.session.materialTypes.indexOf(i)]||0)));const saved=JSON.stringify(game.save);game.result();assert.equal(JSON.stringify(game.save),saved);
+ game.save={...rules.freshSave(),reduced:true};game.screen='cover';game.render();actions.get('打开小店  →')();assert.equal(game.modal,'welcome-diy');actions.get('自由做一条')();assert.equal(game.screen,'craft');assert.ok(game.save.firstWorkFree);
+ game.matchIntro();assert.equal(game.screen,'craft');assert.equal(game.modal,'');assert.equal(game.save.energy,10);
+ game.place(0,0);game.confirmDelivery();assert.equal(game.screen,'packing');
+ game.completePacking();assert.equal(game.modal,'first-work-saved');assert.equal(game.save.firstWorkFree,false);
+ game.navigate('craft');
+ const stock=Array.from(game.save.inventory);game.session={...rules.newSession(91,1),status:'lost',moves:0,collected:[20,10,30,0,0,10]};game.screen='match';game.result();
+ assert.deepEqual(Array.from(game.save.inventory),stock.map((n,i)=>n+(rules.gatheredMaterials(game.session)[game.session.materialTypes.indexOf(i)]||0)));const saved=JSON.stringify(game.save);game.result();assert.equal(JSON.stringify(game.save),saved);
  game.dismiss();assert.equal(game.screen,'craft');assert.equal(game.session,null);assert.equal(JSON.stringify(game.save),saved);
- assert.deepEqual(rules.normalizeSave(JSON.parse(saved)).inventory,game.save.inventory);
+ assert.deepEqual(Array.from(rules.normalizeSave(JSON.parse(saved)).inventory),Array.from(game.save.inventory));
 });
 
 test('material taps add randomly when unselected and replace the selected slot with stock and undo guards',()=>{

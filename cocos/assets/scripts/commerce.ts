@@ -1,6 +1,6 @@
 import { MATERIALS, CHARMS } from './content.ts';
 
-import { materialStock, charmType, validMaterial, normalizeBeadSizes, normalizeBeadFacings, CRAFT_LIMIT, isPaleMaterial } from './materials.ts';
+import { materialStock, craftMaterialStock, charmType, validMaterial, normalizeBeadSizes, normalizeBeadFacings, CRAFT_LIMIT, isPaleMaterial } from './materials.ts';
 export const SALE_DELAY = 20000;
 const beadPrices = [12, 16, 18, 10, 14, 20];
 const buyers = ['林阿姨', '花店小满', '许老师', '隔壁邻居'];
@@ -72,19 +72,21 @@ export function craftChecks(save:any) {
   const counts = Array(MATERIALS.length).fill(0);
   for (const type of save.draft || []) if (validMaterial(type)) counts[type]++;
   const draft=save.draft;
-  return {full:Array.isArray(draft)&&draft.filter(type=>type!==null).length+(save.charm==='none'?0:1)<=CRAFT_LIMIT&&Array.from(draft).every(type=>type===null||validMaterial(type))&&validBeads(draft.filter(type=>type!==null)),charm:save.charm==='none'||charmType(save.charm)>=0&&materialStock(save,charmType(save.charm))>=(counts[charmType(save.charm)]||0)+1,
-    stock:counts.every((n,i)=>n<=materialStock(save,i))};
+  return {full:Array.isArray(draft)&&draft.filter(type=>type!==null).length+(save.charm==='none'?0:1)<=CRAFT_LIMIT&&Array.from(draft).every(type=>type===null||validMaterial(type))&&validBeads(draft.filter(type=>type!==null)),charm:save.charm==='none'||charmType(save.charm)>=0&&craftMaterialStock(save,charmType(save.charm))>=(counts[charmType(save.charm)]||0)+1,
+    stock:counts.every((n,i)=>n<=craftMaterialStock(save,i))};
 }
 export function finishWork(save:any, now=Date.now()) {
   if (!Object.values(craftChecks(save)).every(Boolean) || !validTime(now)) return null;
   const commerce=save.commerce || freshCommerce(), id=commerce.nextId;
   const inventory=[...save.inventory],gatheredStock=[...save.gatheredStock],beads=save.draft.filter(type=>type!==null);
-  const spend=(type:number)=>{inventory[type]--;gatheredStock[type]--;};beads.forEach(spend);
-  if(save.charm!=='none')spend(charmType(save.charm));
+  if(!save.firstWorkFree){
+    const spend=(type:number)=>{inventory[type]--;gatheredStock[type]--;};beads.forEach(spend);
+    if(save.charm!=='none')spend(charmType(save.charm));
+  }
   const beadSizes=normalizeBeadSizes(save.draft,save.draftSizes,save.beadSize).filter((_,i)=>save.draft[i]!==null);
   const beadFacings=normalizeBeadFacings(save.draft,save.draftFacings).filter((_,i)=>save.draft[i]!==null);
   const work={id,name:workName(save.draftName,'我的手作 · '+id),beads,beadSize:[6,7,8,9,10,11,12].includes(save.beadSize)?save.beadSize:8,beadSizes,beadFacings,charm:save.charm,status:'ready',createdAt:now};
-  return {...save,inventory,gatheredStock,charm:'none',draftName:'',draft:Array(12).fill(null),draftSizes:Array(12).fill(8),draftFacings:Array(12).fill('out'),commerce:{nextId:id+1,works:[...commerce.works,work]}};
+  return {...save,firstWorkFree:false,inventory,gatheredStock,charm:'none',draftName:'',draft:Array(12).fill(null),draftSizes:Array(12).fill(8),draftFacings:Array(12).fill('out'),commerce:{nextId:id+1,works:[...commerce.works,work]}};
 }
 export function listWork(save:any, id:number, price:number, now=Date.now()) {
   const work=save.commerce.works.find((w:any)=>w.id===id);

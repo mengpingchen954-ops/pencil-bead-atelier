@@ -2,7 +2,7 @@ import {MATERIALS as TEST_MATERIALS} from '../assets/scripts/content.ts';
 const MATERIAL_COUNT=TEST_MATERIALS.length;
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshSave,normalizeSave,newSession,bankEarlyCollection,gatheredMaterials,sessionRewards,move,findMove} from '../assets/scripts/model.ts';
+import {freshSave,normalizeSave,newSession,bankEarlyCollection,gatheredMaterials,sessionRewards,move,findMove,canPlace} from '../assets/scripts/model.ts';
 import {finishWork,listWork,withdrawWork,settleSales,collectSale,suggestedPrice,priceBounds,saleDuration,salesProgress} from '../assets/scripts/commerce.ts';
 import {storyUnlocked,storyRoute} from '../assets/scripts/story.ts';
 import {STORIES} from '../assets/scripts/content.ts';
@@ -27,6 +27,24 @@ test('free DIY accepts every bead kind in stock-backed works up to twenty pieces
   assert.equal(next.inventory.reduce((sum,n)=>sum+(40-n),0),draft.length);
  }
 });
+test('the starter work uses catalog materials once without adding to or spending real stock',()=>{
+  const free={...freshSave(),started:true,firstWorkFree:true};
+  const types=[0,1,2,3].map(category=>TEST_MATERIALS.findIndex(m=>m.category===category&&!m.retired));
+  assert.equal(finishWork(free,1000),null);
+  const resumed=normalizeSave({...free,draft:[...types,...Array(8).fill(null)]});
+  assert.ok(resumed.firstWorkFree);
+  for(const type of types)assert.ok(canPlace(resumed,type,4));
+  const next=normalizeSave(finishWork(resumed,1000));
+  assert.deepEqual(next.commerce.works[0].beads,types);
+  for(const key of ['inventory','gatheredStock','materialUnlocked','energy'])assert.deepEqual(next[key],free[key]);
+  assert.equal(next.firstWorkFree,false);
+  for(const type of types)assert.equal(canPlace(next,type,0),false);
+  assert.equal(finishWork({...next,draft:resumed.draft},1000),null);
+  assert.ok(finishWork({...next,draft:[types[0]],inventory:[1],gatheredStock:[1]},1000));
+  assert.equal(normalizeSave({...next,firstWorkFree:true}).firstWorkFree,false);
+  assert.equal(normalizeSave({...free,firstWorkFree:undefined}).firstWorkFree,false);
+});
+
 test('listing, withdrawal and repeated settlement cannot duplicate materials, works or income',()=>{
   let save=finishWork(prepared(),1000),price=suggestedPrice(save.commerce.works[0].beads);const stock=[...save.inventory],coins=save.coins;
   save=listWork(save,1,price,2000);assert.equal(save.coins,coins);assert.deepEqual(save.inventory,stock);assert.equal(listWork(save,1,price,2000),null);

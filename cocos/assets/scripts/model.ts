@@ -8,7 +8,7 @@ import { freshSeaHeart, normalizeSeaHeart } from "./heart.ts";
 import { freshCompetitions, normalizeCompetitions } from "./competition.ts";
 import { normalizeMusic } from "./music-settings.ts";
 import { freshCommerce, normalizeCommerce, salesProgress, workName, freshCustomers, normalizeCustomers } from "./commerce.ts";
-import { materialPalette, MATERIAL_DROPS, materialStock, materialUnlockOrder, validMaterial, normalizeBeadSizes, normalizeBeadFacings, CRAFT_LIMIT } from './materials.ts';
+import { materialPalette, MATERIAL_DROPS, craftMaterialStock, materialUnlockOrder, validMaterial, normalizeBeadSizes, normalizeBeadFacings, CRAFT_LIMIT } from './materials.ts';
 import { freshDaily, normalizeDaily } from './daily.ts';
 export const SAVE_KEY = "pencil-bead-atelier-v1";
 export function rng(seed = 1) {
@@ -396,6 +396,7 @@ export function freshSave() {
     draftSizes: Array(12).fill(8),
     draftFacings: Array(12).fill('out'),
     starterKit: true,
+    firstWorkFree: false,
     firstSteps: {},
     completed: [],
     collection: [],
@@ -465,6 +466,7 @@ export function normalizeSave(input) {
     ),
   );
   s.starterKit = true;
+  s.firstWorkFree = input.firstWorkFree===true && s.started && !s.commerce.works.length && !s.completed.length;
   s.firstSteps = Object.fromEntries(['craft','firstDelivery','secondOrder','firstGather','secondDelivery'].flatMap(key=>
     Number.isFinite(input.firstSteps?.[key])&&input.firstSteps[key]>0?[[key,Math.min(Date.now(),input.firstSteps[key])]]:[]));
   for (const f of FURNITURE)
@@ -532,7 +534,7 @@ export function canPlace(save, type, index) {
     return false;
   const counts = draftCounts(save.draft);
   if (save.draft[index] === type) counts[type]--;
-  return (counts[type]||0) < materialStock(save,type);
+  return (counts[type]||0) < craftMaterialStock(save,type);
 }
 export function craftTarget(draft, selected = -1, random = Math.random, unlimited = false) {
   if (Number.isInteger(selected) && selected >= 0 && selected < Math.min(CRAFT_LIMIT,draft.length))

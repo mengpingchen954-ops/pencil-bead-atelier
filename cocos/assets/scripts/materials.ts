@@ -37,6 +37,8 @@ export const charmType = (charm:string) => MATERIALS.findIndex(m=>m.id===charm);
 export const validBead = (n:any) => Number.isInteger(n)&&n>=0&&n<BEADS.length;
 export const validMaterial = (n:any) => Number.isInteger(n)&&n>=0&&n<MATERIALS.length;
 export const CRAFT_LIMIT = 20;
+export const craftMaterialStock = (save:any,type:number) =>
+  save.firstWorkFree && MATERIALS[type] && !MATERIALS[type].retired ? CRAFT_LIMIT : materialStock(save,type);
 // Charms hang from a small loop, so their attachment uses less room on the wire.
 export function ringAngle(beads:(number|null)[],index:number,sizes?:number[]) {
   if(beads.length===3&&!beads.includes(null)&&beads.filter(type=>!MATERIALS[type]?.id).length===2&&beads.some(type=>MATERIALS[type]?.id&&MATERIALS[type]?.threaded&&MATERIALS[type].bounds[2]-MATERIALS[type].bounds[0]<.6)){
