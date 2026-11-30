@@ -1226,7 +1226,7 @@ export class AtelierGame extends Component {
     const back=event?'返回比赛':({home:'返回小店',orders:'返回售珠',album:'返回图鉴',storyMap:'返回故事',memories:'返回人物',journal:'返回手账',decor:'返回装修'}[this.craftFrom]||'返回小店');
     this.text(back,66,25,115,42,24,'#80543e',this.page,true);
     this.hitButton(back,20,14,178,64,()=>this.navigate(event?'contest':this.craftFrom));
-    this.text('手串工坊',243,29,235,56,43,'#986f58',this.page,true);
+    this.text('手串工坊',243,14,235,54,38,'#986f58',this.page,true);
     this.text('菜单',604,24,85,44,24,'#995548',this.page,true);
     this.hitButton('菜单',558,13,139,65,()=>this.pauseMatch());
     const labels=['珠宝','水晶','木质','饰品'];
@@ -1294,7 +1294,10 @@ export class AtelierGame extends Component {
       const remove=this.button('×',x-34,y-34,68,68,()=>this.removeCraftBead());
       remove.name='Button: 删除选中材质';this.accessibleButton('删除选中材质',()=>this.removeCraftBead());
     }
-    if(selected&&!this.craftToolsOpen){this.rect('Size paper',83,SIZE_Y,554,39,'#f7f2ec',this.page,12,'#e0d2c7');
+    if(selected&&!this.craftToolsOpen){
+    const type=this.workingDraft[this.slot],rotate=!event&&canRotateMaterial(type),face=!event&&!rotate&&!!MATERIALS[type]?.id;
+    const width=rotate?450:face?398:554,rail=width-265;
+    this.rect('Size paper',83,SIZE_Y,width,39,'#f7f2ec',this.page,12,'#e0d2c7');
     this.text('单珠',94,SIZE_Y+3,61,33,22,INK);
     const resize=(value:number)=>{
       if(this.slot<0||this.workingDraft[this.slot]==null)return this.toast('先点选要调整尺寸的那颗珠子。');
@@ -1303,18 +1306,18 @@ export class AtelierGame extends Component {
     };
     this.button('−',151,SIZE_Y,42,39,()=>resize(this.workingSizes[this.slot]-1));
     const size=this.workingSizes[this.slot];
-    const meter=this.box('Single bead size slider',193,SIZE_Y-2,313,44),readout=this.text(selected?size+' mm':'选珠',566,SIZE_Y+2,73,34,22,INK,this.page,true);
+    const meter=this.box('Single bead size slider',193,SIZE_Y-2,rail+24,44),readout=this.text(size+' mm',width+12,SIZE_Y+2,73,34,22,INK,this.page,true);
     const drawSize=(value:number)=>{
       this.clear(meter);
-      this.rect('Size rail',12,19,289,6,'#e6dad0',meter,3);
-      this.rect('Size value',12,19,289*(value-6)/6,6,'#99a89e',meter,3);
-      this.ellipse('Size handle',12+289*(value-6)/6,22,12,12,'#faf7f2',meter,'#99a89e');
+      this.rect('Size rail',12,19,rail,6,'#e6dad0',meter,3);
+      this.rect('Size value',12,19,rail*(value-6)/6,6,'#99a89e',meter,3);
+      this.ellipse('Size handle',12+rail*(value-6)/6,22,12,12,'#faf7f2',meter,'#99a89e');
     };
     drawSize(size);
     let before:number[]|null=null,target=-1;
     const slide=(e:EventTouch)=>{
       if(!before)return;
-      const value=6+Math.max(0,Math.min(6,Math.round((this.localPoint(e).x-meter.position.x-12)/289*6))),sizes=this.workingSizes;
+      const value=6+Math.max(0,Math.min(6,Math.round((this.localPoint(e).x-meter.position.x-12)/rail*6))),sizes=this.workingSizes;
       if(sizes[target]===value)return;
       sizes[target]=value;this.workingSizes=sizes;this.refreshCraftRing();drawSize(value);readout.string=value+' mm';
     };
@@ -1332,19 +1335,19 @@ export class AtelierGame extends Component {
     });
     meter.on(Node.EventType.TOUCH_CANCEL,()=>{if(!before)return;this.workingSizes=before;before=null;this.render();});
     [6,7,8,9,10,11,12].forEach(value=>this.accessibleButton('选中珠子设为'+value+'毫米',()=>resize(value),this.page,selected));
-    this.button('+',509,SIZE_Y,42,39,()=>resize(this.workingSizes[this.slot]+1));
-    }
-    if(!event&&selected&&!this.craftToolsOpen&&canRotateMaterial(this.workingDraft[this.slot])){
-      this.button('旋转',420,1240,214,34,()=>{
+    this.button('+',width-45,SIZE_Y,42,39,()=>resize(this.workingSizes[this.slot]+1));
+    if(rotate){
+      this.button('旋转',545,SIZE_Y,92,39,()=>{
         this.clearCraftFlights();this.remember();const facings=this.workingFacings,turn=(materialTurn(facings[this.slot])+90)%360;
         facings[this.slot]=turn?'turn'+turn:'out';this.workingFacings=facings;this.persist();this.render();
       });
-    }else if(!event&&selected&&!this.craftToolsOpen&&MATERIALS[this.workingDraft[this.slot]]?.id){
+    }else if(face){
       const facing=this.workingFacings[this.slot];
-      for(const [i,value] of ['in','out'].entries())this.button(value==='in'?'朝内':'朝外',420+i*111,1240,103,34,()=>{
+      for(const [i,value] of ['in','out'].entries())this.button(value==='in'?'朝内':'朝外',493+i*74,SIZE_Y,70,39,()=>{
         if(this.workingFacings[this.slot]===value)return;
         this.clearCraftFlights();this.remember();const facings=this.workingFacings;facings[this.slot]=value;this.workingFacings=facings;this.persist();this.render();
       },this.page,facing===value);
+    }
     }
     const undo=()=>{this.craftTap=null;const state=this.workingUndo.pop();if(!state)return this.toast('还没有可撤销的操作。');this.clearCraftFlights();this.workingDraft=state.draft;this.workingSizes=normalizeBeadSizes(state.draft,state.sizes,this.save.beadSize);this.workingFacings=state.facings;this.workingCharm=state.charm;if(!this.contestEntry)this.migrateDraftCharm();this.slot=-1;this.persist();this.render();};
     const tools=[['撤销',undo],['移除',()=>this.removeCraftBead()],['替换',()=>this.slot<0?this.toast('先点选要替换的珠子。'):this.place(this.craftMaterial)],['预览',()=>this.previewCraft()],['参考配色',()=>this.sample()],[event?'评分规则':'采珠',()=>event?this.contestRules():this.matchIntro()]];
