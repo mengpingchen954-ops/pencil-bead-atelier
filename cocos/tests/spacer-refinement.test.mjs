@@ -21,6 +21,21 @@ test('thin spacers in the supplied three-piece arrangement have four-pixel gaps 
   assert.ok(Math.abs(2*r*Math.sin((c-a)/2)-80)<.001,'ordinary bead spacing remains80');
  }
 });
+test('mint facet crystal sits closer to both neighbors and leaves more space after a quarter turn',()=>{
+ const mint=MATERIALS.findIndex(m=>m.name==='薄荷切面晶'),beads=Array(12).fill(0),sizes=beads.map(()=>8);
+ const gaps=(facings=[])=>{
+  const radius=ringRadius(beads,sizes,76,80,1,facings),angle=i=>ringAngle(beads,i,sizes,facings);
+  return [4,6].map(i=>2*radius*Math.sin(Math.abs(angle(i)-angle(5))/2));
+ };
+ const ordinary=gaps();beads[5]=mint;
+ const narrow=gaps(),rotated=gaps([...Array(5).fill('out'),'turn90']);
+ narrow.forEach((distance,i)=>{
+  assert.ok(distance<=ordinary[i]-7);
+  assert.ok(distance>=76*(1+MATERIALS[mint].bounds[2]-MATERIALS[mint].bounds[0])/2+4);
+  assert.ok(rotated[i]>distance+6&&rotated[i]<=ordinary[i]);
+ });
+});
+
 test('retired silver cap disappears from DIY, inventory and new match palettes, while existing saves and work IDs survive',()=>{
  const save={...freshSave(),started:true,reduced:true,inventory:Array(MATERIALS.length).fill(4),gatheredStock:Array(MATERIALS.length).fill(4),materialUnlocked:Array(MATERIALS.length).fill(true),draft:[18,105,4],draftSizes:[8,8,8]};
  assert.equal(MATERIALS[83].retired,true);assert.equal(MATERIALS[105].retired,true);

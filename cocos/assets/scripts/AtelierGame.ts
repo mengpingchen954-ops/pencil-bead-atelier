@@ -1123,19 +1123,19 @@ export class AtelierGame extends Component {
   private set workingDraft(beads:(number|null)[]) { if(this.contestEntry){this.contestEntry.beads=beads;this.contestEntry.beadSizes=normalizeBeadSizes(beads,null);}else{this.save.draft=beads;this.save.draftSizes=normalizeBeadSizes(beads,null);this.save.draftFacings=normalizeBeadFacings(beads,null);} }
   private get workingSizes():number[] { return normalizeBeadSizes(this.workingDraft,this.contestEntry?this.contestEntry.beadSizes:this.save?.draftSizes,this.contestEntry?8:this.save?.beadSize); }
   private set workingSizes(sizes:number[]) { if(this.contestEntry)this.contestEntry.beadSizes=sizes;else this.save.draftSizes=sizes; }
-  private get workingFacings():string[] { return normalizeBeadFacings(this.workingDraft,this.contestEntry?null:this.save.draftFacings); }
+  private get workingFacings():string[] { return normalizeBeadFacings(this.workingDraft,this.contestEntry?null:this.save?.draftFacings); }
   private set workingFacings(facings:string[]) { if(!this.contestEntry)this.save.draftFacings=normalizeBeadFacings(this.workingDraft,facings); }
   private get workingCharm() { return this.contestEntry?.charm || this.save.charm; }
   private set workingCharm(charm:string) { if(this.contestEntry)this.contestEntry.charm=charm;else this.save.charm=charm; }
   private get workingUndo() { return this.contestEntry?this.contestUndo:this.undo; }
   private remember() { this.craftTap=null;this.workingUndo.push({draft:[...this.workingDraft],sizes:this.workingSizes,facings:this.workingFacings,charm:this.workingCharm}); if(this.workingUndo.length>60)this.workingUndo.shift(); }
-  private craftRadius() {return ringRadius(this.workingDraft,this.workingSizes,76,!this.contestEntry&&this.workingDraft.length&&!this.workingDraft.includes(null)?Math.max(40,Math.min(80,this.workingDraft.length*8)):150);}
+  private craftRadius() {return ringRadius(this.workingDraft,this.workingSizes,76,!this.contestEntry&&this.workingDraft.length&&!this.workingDraft.includes(null)?Math.max(40,Math.min(80,this.workingDraft.length*8)):150,1,this.workingFacings);}
   private craftPlateRadius() {
     const radius=this.craftRadius();let extent=0;
     this.workingDraft.forEach((type,i)=>{
       if(type===null)return;const d=this.craftDiameter(i);
       if(!MATERIALS[type]?.id&&!MATERIALS[type]?.threaded){extent=Math.max(extent,radius+d/2+6);return;}
-      const a=ringAngle(this.workingDraft,i,this.workingSizes),p=materialPlacement(type,a,this.workingFacings[i]),r=p.angle*Math.PI/180;
+      const a=ringAngle(this.workingDraft,i,this.workingSizes,this.workingFacings),p=materialPlacement(type,a,this.workingFacings[i]),r=p.angle*Math.PI/180;
       const bounds=MATERIALS[type]?.bounds||[0,0,1,1];
       for(const x of [(bounds[0]-p.anchorX)*d,(bounds[2]-p.anchorX)*d])for(const y of [(1-bounds[3]-p.anchorY)*d,(1-bounds[1]-p.anchorY)*d]){
         extent=Math.max(extent,Math.hypot(Math.cos(a)*radius+x*Math.cos(r)-y*Math.sin(r),-Math.sin(a)*radius+x*Math.sin(r)+y*Math.cos(r))+6);
@@ -1144,15 +1144,15 @@ export class AtelierGame extends Component {
   }
   private craftCenterY() {return Math.max(451,this.craftPlateRadius()+86);}
   private slotPos(i: number) {
-    const a=this.contestEntry?i*Math.PI*2/12-Math.PI/2:ringAngle(this.workingDraft,i,this.workingSizes),radius=this.craftRadius(),x=360+Math.cos(a)*radius,y=this.craftCenterY()+Math.sin(a)*radius;
+    const a=this.contestEntry?i*Math.PI*2/12-Math.PI/2:ringAngle(this.workingDraft,i,this.workingSizes,this.workingFacings),radius=this.craftRadius(),x=360+Math.cos(a)*radius,y=this.craftCenterY()+Math.sin(a)*radius;
     return {x,y};
   }
   private bracelet(beads: (number|null)[], cx: number, cy: number, r: number, parent=this.page, beadSize=8, beadSizes?:number[],charm='none',beadFacings?:string[]) {
     const ring=ringMaterials(beads,beadSizes,charm,beadSize,beadFacings);beads=ring.beads;const sizes=ring.sizes;
     const wire=this.box('Bracelet wire',cx-r,cy-r,r*2,r*2,parent).addComponent(Graphics);
     wire.lineWidth=4;wire.strokeColor=color(GOLD);wire.ellipse(r,-r,r,r*.95);wire.stroke();
-    const diameter=r*76/150,layoutRadius=ringRadius(beads,sizes,76,150,.95),fit=150/layoutRadius;
-    beads.forEach((t,i)=>{const a=ringAngle(beads,i,sizes),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.95;
+    const diameter=r*76/150,layoutRadius=ringRadius(beads,sizes,76,150,.95,ring.facings),fit=150/layoutRadius;
+    beads.forEach((t,i)=>{const a=ringAngle(beads,i,sizes,ring.facings),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.95;
       if(t!==null){const d=diameter*sizes[i]/8*fit,p=materialPlacement(t,Math.atan2(Math.sin(a)*.95,Math.cos(a)),ring.facings[i]);this.materialOnWire(t,x,y,d,p,parent);}
     });
   }

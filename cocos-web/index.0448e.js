@@ -1,4 +1,4 @@
-System.register(["./application.b6e1d.js"], function (_export, _context) {
+System.register(["./application.cd445.js"], function (_export, _context) {
   "use strict";
 
   var Application, canvas, $p, bcr, application;
@@ -6,8 +6,8 @@ System.register(["./application.b6e1d.js"], function (_export, _context) {
     return System["import"](url);
   }
   return {
-    setters: [function (_application2f892Js) {
-      Application = _application2f892Js.Application;
+    setters: [function (_applicationAe6acJs) {
+      Application = _applicationAe6acJs.Application;
     }],
     execute: function () {
       canvas = document.getElementById('GameCanvas');

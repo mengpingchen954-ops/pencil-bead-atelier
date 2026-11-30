@@ -39,29 +39,40 @@ export const validMaterial = (n:any) => Number.isInteger(n)&&n>=0&&n<MATERIALS.l
 export const CRAFT_LIMIT = 20;
 export const craftMaterialStock = (save:any,type:number) =>
   save.firstWorkFree && MATERIALS[type] && !MATERIALS[type].retired ? CRAFT_LIMIT : materialStock(save,type);
-// Charms hang from a small loop, so their attachment uses less room on the wire.
-export function ringAngle(beads:(number|null)[],index:number,sizes?:number[]) {
+const MINT_FACET_CRYSTAL=84;
+function wireWidth(type:number|null,facing='out') {
+  const material=MATERIALS[type];
+  if(type!==MINT_FACET_CRYSTAL)return material?.id ? .3 : 1;
+  const [left,top,right,bottom]=material.bounds;
+  return materialTurn(facing)%180===90 ? bottom-top : right-left;
+}
+export function ringAngle(beads:(number|null)[],index:number,sizes?:number[],facings?:string[]) {
   if(beads.length===3&&!beads.includes(null)&&beads.filter(type=>!MATERIALS[type]?.id).length===2&&beads.some(type=>MATERIALS[type]?.id&&MATERIALS[type]?.threaded&&MATERIALS[type].bounds[2]-MATERIALS[type].bounds[0]<.6)){
     // Three pieces form a triangle: fit the visible spacer edges between full-size beads.
-    const widths=beads.map((type,i)=>(MATERIALS[type]?.threaded?(MATERIALS[type].bounds[2]-MATERIALS[type].bounds[0]):MATERIALS[type]?.id ? .3 : 1)*(sizes?.[i]||8)/8);
+    const widths=beads.map((type,i)=>(type!==MINT_FACET_CRYSTAL&&MATERIALS[type]?.threaded?(MATERIALS[type].bounds[2]-MATERIALS[type].bounds[0]):wireWidth(type,facings?.[i]))*(sizes?.[i]||8)/8);
     const sides=widths.map((w,i)=>(w+widths[(i+1)%3])/2+4/76),[a,b,c]=sides,s=(a+b+c)/2;
     const radius=a*b*c/(4*Math.sqrt(s*(s-a)*(s-b)*(s-c))),arcs=sides.map(side=>2*Math.asin(Math.min(1,side/(2*radius))));
     const longest=sides.indexOf(Math.max(...sides));if(sides[longest]**2>sides[(longest+1)%3]**2+sides[(longest+2)%3]**2)arcs[longest]=Math.PI*2-arcs[longest];
     return -Math.PI/2+arcs.slice(0,index).reduce((sum,a)=>sum+a,0);
   }
-  const widths=beads.map((type,i)=>(MATERIALS[type]?.id ? .3 : 1)*(sizes?.[i]||8)/8);
+  const widths=beads.map((type,i)=>wireWidth(type,facings?.[i])*(sizes?.[i]||8)/8);
   const total=widths.reduce((sum,width)=>sum+width,0)||1;
   let distance=0;for(let i=1;i<=index;i++)distance+=(widths[i-1]+widths[i])/2;
   return distance/total*Math.PI*2-Math.PI/2;
 }
-export function ringRadius(beads:(number|null)[],sizes:number[],diameter=76,minimum=150,vertical=1) {
+export function ringRadius(beads:(number|null)[],sizes:number[],diameter=76,minimum=150,vertical=1,facings?:string[]) {
+  const angles=beads.map((_,i)=>ringAngle(beads,i,sizes,facings));
+  const widths=beads.map((type,i)=>wireWidth(type,facings?.[i]));
   let radius=minimum;
   for(let i=0;i<beads.length;i++){
     if(beads[i]===null||MATERIALS[beads[i]]?.id)continue;
     for(let j=i+1;j<beads.length;j++){
       if(beads[j]===null||MATERIALS[beads[j]]?.id)continue;
-      const a=ringAngle(beads,i,sizes),b=ringAngle(beads,j,sizes),distance=Math.hypot(Math.cos(a)-Math.cos(b),(Math.sin(a)-Math.sin(b))*vertical);
-      if(distance>0)radius=Math.max(radius,(diameter*(sizes[i]+sizes[j])/16+4)/distance);
+      const a=angles[i],b=angles[j],distance=Math.hypot(Math.cos(a)-Math.cos(b),(Math.sin(a)-Math.sin(b))*vertical);
+      // Curved sections also need room for the side of the mint crystal.
+      const curve=1-Math.min(1,1.35*Math.abs(Math.sin((a-b)/2)));
+      const contact=sizes[i]*(1-(1-widths[i])*curve)+sizes[j]*(1-(1-widths[j])*curve);
+      if(distance>0)radius=Math.max(radius,(diameter*contact/16+4)/distance);
     }
   }
   return radius;
