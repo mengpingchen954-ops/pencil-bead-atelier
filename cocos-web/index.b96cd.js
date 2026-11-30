@@ -1,4 +1,4 @@
-System.register(["./application.71143.js"], function (_export, _context) {
+System.register(["./application.5d2ba.js"], function (_export, _context) {
   "use strict";
 
   var Application, canvas, $p, bcr, application;
@@ -6,8 +6,8 @@ System.register(["./application.71143.js"], function (_export, _context) {
     return System["import"](url);
   }
   return {
-    setters: [function (_application1ce12Js) {
-      Application = _application1ce12Js.Application;
+    setters: [function (_applicationD4539Js) {
+      Application = _applicationD4539Js.Application;
     }],
     execute: function () {
       canvas = document.getElementById('GameCanvas');

@@ -451,8 +451,9 @@ export class AtelierGame extends Component {
   }
   private text(value: string, x: number, y: number, w: number, h: number, size = 24, fill = INK, parent = this.page, center = false) {
     const n = this.box(value.slice(0, 26), x, y, w, h, parent), label = n.addComponent(Label);
-    label.string = h>=size*2.8?wrapText(value,w,size):value; label.fontSize = size; label.lineHeight = Math.round(size * 1.5);
-    label.color = color(fill); label.fontFamily = size>=32?THEME.titleFont:THEME.bodyFont; label.enableWrapText = true;
+    const multiline=value.includes('\n')||h>=size*2.8&&size>=20;
+    label.string = multiline?wrapText(value,Math.max(1,w-8),size+2):value; label.fontSize = size; label.lineHeight = Math.round(size * 1.5);
+    label.color = color(fill); label.fontFamily = size>=32?THEME.titleFont:THEME.bodyFont; label.enableWrapText = multiline;
     label.overflow = Label.Overflow.SHRINK;
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
@@ -513,7 +514,8 @@ export class AtelierGame extends Component {
     if(primary&&enabled){const g=n.getComponent(Graphics)!;g.strokeColor=color('#d8c591');g.lineWidth=1.5;g.roundRect(5,-h+5,w-10,h-10,10);g.stroke();}
     if(enabled)this.skin(n,primary?'pencil-ui-primary':'pencil-ui-neutral','#ffffff',THEME.buttonRadius);
     const leading=icon.startsWith('leading-');
-    this.text(actionText(label),leading?82:10,icon&&!leading?h*.46:0,w-(leading?94:20),icon&&!leading?h*.5:h,icon&&!leading&&h<60?16:23,enabled?primary?PAPER:INK:MUTED,n,true);
+    const inset=leading?82:Math.min(10,Math.floor(w/8));
+    this.text(actionText(label),inset,icon&&!leading?h*.46:0,w-inset-(leading?12:inset),icon&&!leading?h*.5:h,icon&&!leading&&h<60?16:23,enabled?primary?PAPER:INK:MUTED,n,true);
     if(leading){
       const sprite=this.image('pencil-ui-'+icon.slice(8),48,(h-38)/2,38,38,n).getComponent(Sprite);
       if(sprite)sprite.color=color(enabled&&primary?PAPER:INK);
@@ -598,7 +600,7 @@ export class AtelierGame extends Component {
     const id = ++this.toastGeneration;
     const y=88,h=72;
     this.rect('Toast', 40, y, 640, h, '#594d3ff2', this.notices);
-    this.text(message, 55, y+4, 610, h-8, 23, PAPER, this.notices, true);
+    this.text(wrapText(message,582,24), 66, y+4, 588, h-8, 22, PAPER, this.notices, true);
     this.scheduleOnce(() => { if (this.toastGeneration === id) this.clear(this.notices); }, 2.8);
   }
   private navigate(page: Page) {
@@ -878,9 +880,9 @@ export class AtelierGame extends Component {
       this.text(name,12,0,w-24,h,25,primary?'#fff9eb':INK,node,true);
       this.bindTap(node,()=>{if(!this.busy){this.play();action();}});this.accessibleButton(name,action);return node;
     };
-    this.text('MY LITTLE SHOWCASE',48,116,540,30,18,MUTED);
+    this.text('MY LITTLE SHOWCASE',82,112,382,32,18,MUTED);
     this.text('让喜欢，遇见喜欢的人',48,157,620,57,36,INK);
-    this.text('采珠 → 手作 → 上架售卖',48,221,this.salesTab==='sold'?370:620,35,23,SAGE);
+    this.text('采珠 → 手作 → 上架',78,221,this.salesTab==='sold'?340:560,35,22,SAGE);
     paintedButton('顾客定制',480,111,188,45,'',()=>this.customerDialog(),true);
     ['ready','listing','sold'].forEach((tab,i)=>{
       const names={ready:'待上架',listing:'在售',sold:'已售'},count=this.save.commerce.works.filter(w=>w.status===tab).length;
@@ -900,9 +902,9 @@ export class AtelierGame extends Component {
     works.slice(this.ordersPage*3,this.ordersPage*3+3).forEach((work,i)=>{
       const y=356+i*221,n=this.rect('Sale work '+work.id,40,y,640,204,'#fffaf0e8',this.page,20,'#d8c7ae');
       this.bracelet(work.beads,100,89,62,n,work.beadSize,work.beadSizes,work.charm,work.beadFacings);
-      this.text(work.name,207,17,400,43,29,INK,n);
-      this.text((work.beads.length+(charmType(work.charm)>=0?1:0))+' 件串珠与饰品',207,64,400,30,21,MUTED,n);
-      const status=this.text(work.status==='ready'?'建议售价 '+suggestedPrice(work.beads)+' 金':work.status==='listing'?'售价 '+work.price+' 金 · 约 '+Math.max(1,Math.ceil((work.sellAt-Date.now())/1000))+' 秒售出':work.buyer+(work.commission?' 定制已交付 · ':' 已购 · ')+work.price+(work.claimed===false?' 金待收款':' 金已收款'),207,101,403,33,22,SAGE,n);
+      this.text(wrapText(work.name,418,26),193,9,426,65,24,INK,n);
+      this.text((work.beads.length+(charmType(work.charm)>=0?1:0))+' 件串珠与饰品',193,77,426,29,20,MUTED,n);
+      const status=this.text(work.status==='ready'?'建议售价 '+suggestedPrice(work.beads)+' 金':work.status==='listing'?'售价 '+work.price+' 金 · 约 '+Math.max(1,Math.ceil((work.sellAt-Date.now())/1000))+' 秒售出':work.buyer+(work.commission?' 定制已交付 · ':' 已购 · ')+work.price+(work.claimed===false?' 金待收款':' 金已收款'),193,109,426,31,20,SAGE,n);
       if(work.status==='listing')status.node.name='Sale countdown '+work.id;
       if(work.status==='ready')this.button('上架橱窗 · '+work.id,255,y+146,257,43,()=>this.listingDialog(work.id),this.page,true);
       if(work.status==='listing')this.button('下架作品 · '+work.id,255,y+146,257,43,()=>{this.tickSales();const next=withdrawWork(this.save,work.id);if(!next){this.render();return;}this.save=next;this.salesTab='ready';this.ordersPage=0;this.persist();this.render();},this.page);
@@ -956,7 +958,7 @@ export class AtelierGame extends Component {
     this.rect('Customer speech bubble',x,top,w,h,'#f4eddf',this.overlay,18);
     const tail=this.box('Customer speech tail',x-18,top+21,18,22,this.overlay).addComponent(Graphics);
     tail.fillColor=color('#f4eddf');tail.moveTo(18,0);tail.lineTo(0,-10);tail.lineTo(18,-22);tail.close();tail.fill();
-    this.text(line,x+18,top+8,w-36,h-16,compact?23:24,INK,this.overlay).enableWrapText=false;
+    this.text(line,x+18,top+8,w-36,h-16,compact?21:23,INK,this.overlay);
   }
   private customerWorks(page=0) {
     const active=this.save.customers?.active;if(active?.status!=='accepted')return this.customerDialog();
@@ -1036,8 +1038,8 @@ export class AtelierGame extends Component {
     this.text(work.beads.length+' 件珠材 · 建议 '+suggestedPrice(work.beads)+' 金币',112,684,496,30,21,MUTED,this.overlay,true);
     this.rect('Listing divider',112,733,496,1,'#d8c6ad',this.overlay,0);
     this.text('设置售价',112,752,496,32,23,SAGE,this.overlay,true);
-    const priceLabel=this.text('',220,791,280,70,54,GOLD,this.overlay,true);priceLabel.node.name='Listing price';
-    this.text('金币',475,821,62,28,21,MUTED,this.overlay);
+    const priceLabel=this.text('',241,791,220,70,54,GOLD,this.overlay,true);priceLabel.node.name='Listing price';
+    this.text('金币',468,817,65,34,21,MUTED,this.overlay);
     const duration=this.text('',112,1044,496,32,22,SAGE,this.overlay,true),slider=this.box('Listing price slider',120,873,480,48,this.overlay);
     const presets:{node:Node,label:Label,value:number}[]=[];
     let accessible:HTMLInputElement|null=null;
@@ -1295,59 +1297,59 @@ export class AtelierGame extends Component {
       remove.name='Button: 删除选中材质';this.accessibleButton('删除选中材质',()=>this.removeCraftBead());
     }
     if(selected&&!this.craftToolsOpen){
-    const type=this.workingDraft[this.slot],rotate=!event&&canRotateMaterial(type),face=!event&&!rotate&&!!MATERIALS[type]?.id;
-    const width=rotate?450:face?398:554,rail=width-265;
-    this.rect('Size paper',83,SIZE_Y,width,39,'#f7f2ec',this.page,12,'#e0d2c7');
-    this.text('单珠',94,SIZE_Y+3,61,33,22,INK);
-    const resize=(value:number)=>{
-      if(this.slot<0||this.workingDraft[this.slot]==null)return this.toast('先点选要调整尺寸的那颗珠子。');
-      const sizes=this.workingSizes,next=Math.max(6,Math.min(12,value));if(next===sizes[this.slot])return;
-      this.clearCraftFlights();this.remember();sizes[this.slot]=next;this.workingSizes=sizes;this.persist();this.render();
-    };
-    this.button('−',151,SIZE_Y,42,39,()=>resize(this.workingSizes[this.slot]-1));
-    const size=this.workingSizes[this.slot];
-    const meter=this.box('Single bead size slider',193,SIZE_Y-2,rail+24,44),readout=this.text(size+' mm',width+12,SIZE_Y+2,73,34,22,INK,this.page,true);
-    const drawSize=(value:number)=>{
-      this.clear(meter);
-      this.rect('Size rail',12,19,rail,6,'#e6dad0',meter,3);
-      this.rect('Size value',12,19,rail*(value-6)/6,6,'#99a89e',meter,3);
-      this.ellipse('Size handle',12+rail*(value-6)/6,22,12,12,'#faf7f2',meter,'#99a89e');
-    };
-    drawSize(size);
-    let before:number[]|null=null,target=-1;
-    const slide=(e:EventTouch)=>{
-      if(!before)return;
-      const value=6+Math.max(0,Math.min(6,Math.round((this.localPoint(e).x-meter.position.x-12)/rail*6))),sizes=this.workingSizes;
-      if(sizes[target]===value)return;
-      sizes[target]=value;this.workingSizes=sizes;this.refreshCraftRing();drawSize(value);readout.string=value+' mm';
-    };
-    meter.on(Node.EventType.TOUCH_START,(e:EventTouch)=>{
-      if(this.modal)return;
-      if(!selected)return this.toast('先点选要调整尺寸的那颗珠子。');
-      this.clearCraftFlights();this.slotNodes.forEach((n,i)=>this.drawCraftSlot(n,i));this.craftTap=null;target=this.slot;before=this.workingSizes;slide(e);
-    });
-    meter.on(Node.EventType.TOUCH_MOVE,slide);
-    meter.on(Node.EventType.TOUCH_END,(e:EventTouch)=>{
-      if(!before)return;slide(e);
-      const original=before,after=this.workingSizes;before=null;
-      if(original[target]!==after[target]){this.workingSizes=original;this.remember();this.workingSizes=after;this.persist();}
-      this.render();
-    });
-    meter.on(Node.EventType.TOUCH_CANCEL,()=>{if(!before)return;this.workingSizes=before;before=null;this.render();});
-    [6,7,8,9,10,11,12].forEach(value=>this.accessibleButton('选中珠子设为'+value+'毫米',()=>resize(value),this.page,selected));
-    this.button('+',width-45,SIZE_Y,42,39,()=>resize(this.workingSizes[this.slot]+1));
-    if(rotate){
-      this.button('旋转',545,SIZE_Y,92,39,()=>{
-        this.clearCraftFlights();this.remember();const facings=this.workingFacings,turn=(materialTurn(facings[this.slot])+90)%360;
-        facings[this.slot]=turn?'turn'+turn:'out';this.workingFacings=facings;this.persist();this.render();
+      const type=this.workingDraft[this.slot],rotate=!event&&canRotateMaterial(type),face=!event&&!rotate&&!!MATERIALS[type]?.id;
+      const width=rotate?450:face?398:554,rail=width-265;
+      this.rect('Size paper',83,SIZE_Y,width,39,'#f7f2ec',this.page,12,'#e0d2c7');
+      this.text('单珠',94,SIZE_Y+3,61,33,22,INK);
+      const resize=(value:number)=>{
+        if(this.slot<0||this.workingDraft[this.slot]==null)return this.toast('先点选要调整尺寸的那颗珠子。');
+        const sizes=this.workingSizes,next=Math.max(6,Math.min(12,value));if(next===sizes[this.slot])return;
+        this.clearCraftFlights();this.remember();sizes[this.slot]=next;this.workingSizes=sizes;this.persist();this.render();
+      };
+      this.button('−',151,SIZE_Y,42,39,()=>resize(this.workingSizes[this.slot]-1));
+      const size=this.workingSizes[this.slot];
+      const meter=this.box('Single bead size slider',193,SIZE_Y-2,rail+24,44),readout=this.text(size+' mm',width+12,SIZE_Y+2,73,34,22,INK,this.page,true);
+      const drawSize=(value:number)=>{
+        this.clear(meter);
+        this.rect('Size rail',12,19,rail,6,'#e6dad0',meter,3);
+        this.rect('Size value',12,19,rail*(value-6)/6,6,'#99a89e',meter,3);
+        this.ellipse('Size handle',12+rail*(value-6)/6,22,12,12,'#faf7f2',meter,'#99a89e');
+      };
+      drawSize(size);
+      let before:number[]|null=null,target=-1;
+      const slide=(e:EventTouch)=>{
+        if(!before)return;
+        const value=6+Math.max(0,Math.min(6,Math.round((this.localPoint(e).x-meter.position.x-12)/rail*6))),sizes=this.workingSizes;
+        if(sizes[target]===value)return;
+        sizes[target]=value;this.workingSizes=sizes;this.refreshCraftRing();drawSize(value);readout.string=value+' mm';
+      };
+      meter.on(Node.EventType.TOUCH_START,(e:EventTouch)=>{
+        if(this.modal)return;
+        if(!selected)return this.toast('先点选要调整尺寸的那颗珠子。');
+        this.clearCraftFlights();this.slotNodes.forEach((n,i)=>this.drawCraftSlot(n,i));this.craftTap=null;target=this.slot;before=this.workingSizes;slide(e);
       });
-    }else if(face){
-      const facing=this.workingFacings[this.slot];
-      for(const [i,value] of ['in','out'].entries())this.button(value==='in'?'朝内':'朝外',493+i*74,SIZE_Y,70,39,()=>{
-        if(this.workingFacings[this.slot]===value)return;
-        this.clearCraftFlights();this.remember();const facings=this.workingFacings;facings[this.slot]=value;this.workingFacings=facings;this.persist();this.render();
-      },this.page,facing===value);
-    }
+      meter.on(Node.EventType.TOUCH_MOVE,slide);
+      meter.on(Node.EventType.TOUCH_END,(e:EventTouch)=>{
+        if(!before)return;slide(e);
+        const original=before,after=this.workingSizes;before=null;
+        if(original[target]!==after[target]){this.workingSizes=original;this.remember();this.workingSizes=after;this.persist();}
+        this.render();
+      });
+      meter.on(Node.EventType.TOUCH_CANCEL,()=>{if(!before)return;this.workingSizes=before;before=null;this.render();});
+      [6,7,8,9,10,11,12].forEach(value=>this.accessibleButton('选中珠子设为'+value+'毫米',()=>resize(value),this.page,selected));
+      this.button('+',width-45,SIZE_Y,42,39,()=>resize(this.workingSizes[this.slot]+1));
+      if(rotate){
+        this.button('旋转',545,SIZE_Y,92,39,()=>{
+          this.clearCraftFlights();this.remember();const facings=this.workingFacings,turn=(materialTurn(facings[this.slot])+90)%360;
+          facings[this.slot]=turn?'turn'+turn:'out';this.workingFacings=facings;this.persist();this.render();
+        });
+      }else if(face){
+        const facing=this.workingFacings[this.slot];
+        for(const [i,value] of ['in','out'].entries())this.button(value==='in'?'朝内':'朝外',493+i*74,SIZE_Y,70,39,()=>{
+          if(this.workingFacings[this.slot]===value)return;
+          this.clearCraftFlights();this.remember();const facings=this.workingFacings;facings[this.slot]=value;this.workingFacings=facings;this.persist();this.render();
+        },this.page,facing===value);
+      }
     }
     const undo=()=>{this.craftTap=null;const state=this.workingUndo.pop();if(!state)return this.toast('还没有可撤销的操作。');this.clearCraftFlights();this.workingDraft=state.draft;this.workingSizes=normalizeBeadSizes(state.draft,state.sizes,this.save.beadSize);this.workingFacings=state.facings;this.workingCharm=state.charm;if(!this.contestEntry)this.migrateDraftCharm();this.slot=-1;this.persist();this.render();};
     const tools=[['撤销',undo],['移除',()=>this.removeCraftBead()],['替换',()=>this.slot<0?this.toast('先点选要替换的珠子。'):this.place(this.craftMaterial)],['预览',()=>this.previewCraft()],['参考配色',()=>this.sample()],[event?'评分规则':'采珠',()=>event?this.contestRules():this.matchIntro()]];
@@ -1928,8 +1930,8 @@ export class AtelierGame extends Component {
         this.rect('Goal '+i,x,y,w-10,51,'#fffaf0',this.page,12,'#d6c6a5');
         if(g.kind==='color')this.image(this.materialArt(this.boardType(g.type)),x+5,y+7,34,34);
         else if(g.kind==='total')this.text('✦',x+5,y+4,34,39,25,GOLD,this.page,true);else this.obstacleArt(g.kind,x+5,y+6,34,this.page);
-        this.text(g.label,x+42,y+4,w-116,41,18,MUTED);
-        this.goalLabels.push(this.text(`${Math.min(g.current,g.target)}/${g.target}`,x+w-73,y+4,60,41,21,g.current>=g.target?SAGE:INK,this.page,true));
+        this.text(g.label,x+42,y+1,w-57,23,17,MUTED);
+        this.goalLabels.push(this.text(`${Math.min(g.current,g.target)}/${g.target}`,x+42,y+25,w-57,23,18,g.current>=g.target?SAGE:INK,this.page,true));
         return;
       }
       const x=167+i*width;
@@ -2159,11 +2161,13 @@ export class AtelierGame extends Component {
     this.dialog('result',won?'珠盒又多了一点光':'这一趟，也有收获');if(won)this.play('success');
     this.text(won?'第 '+this.session.level+' 关完成':'本关未过关 · 保留六成奖励',100,337,520,46,28,SAGE,this.overlay,true);
     const reward=rules.gatheredMaterials(this.session),types=reward.flatMap((n:number,i:number)=>n?[i]:[]);
-    this.text('获得 '+types.length+' 种珠材，共 '+rules.total(reward)+' 颗 · 已存入珠盒',100,394,520,44,25,INK,this.overlay,true);
+    this.text('获得 '+types.length+' 种珠材，共 '+rules.total(reward)+' 颗',100,394,520,44,25,INK,this.overlay,true);
     types.forEach((type:number,i:number)=>{const width=520/Math.max(1,types.length),x=100+i*width;this.image(this.materialArt(this.boardType(type)),x+(width-96)/2,479,96,96,this.overlay);this.text('+'+reward[type],x,581,width,42,28,SAGE,this.overlay,true);if(this.gatherUnlocks.includes(this.boardType(type)))this.text('新解锁',x,449,width,27,18,SAGE,this.overlay,true);});
-    if(!won){const unfinished=rules.goalProgress(this.session).filter(g=>g.current<g.target).map(g=>g.label+' '+g.current+'/'+g.target).join(' · ');this.text(unfinished,100,635,520,40,22,MUTED,this.overlay,true);}
-    this.button(won?'去串手串':'带着珠材回制作',130,705,460,68,()=>won?this.claim():this.leaveGather(),this.overlay,true);
-    if(!won)this.button('重新采珠 · 1 体力',130,799,460,56,()=>this.startMatch(),this.overlay);
+    if(!won){const unfinished=rules.goalProgress(this.session).filter(g=>g.current<g.target).map(g=>g.label+' '+g.current+'/'+g.target);
+      const lines=Array.from({length:Math.ceil(unfinished.length/2)},(_,i)=>unfinished.slice(i*2,i*2+2).join('   ·   '));
+      this.text(lines.join('\n'),100,629,520,86,19,MUTED,this.overlay,true);}
+    this.button(won?'去串手串':'带着珠材回制作',130,won?705:735,460,68,()=>won?this.claim():this.leaveGather(),this.overlay,true);
+    if(!won)this.button('重新采珠 · 1 体力',130,824,460,56,()=>this.startMatch(),this.overlay);
   }
   private bankGather() {
     if(!this.session)return;
@@ -2330,7 +2334,7 @@ export class AtelierGame extends Component {
     const progress=rules.shopProgress(this.save);
     this.title('A LITTLE HOME, A LITTLE AT A TIME','把小店，慢慢变成家',progress.stage+' · 焕新 '+progress.percent+'%');
     this.drawRoom();
-    this.text(`免费打扫 ${progress.cleaned}/${CLEAN_SPOTS.length} · 点杂物，按住或划动擦拭灰尘`,38,691,644,48,21,SAGE,this.page,true);
+    this.text(`打扫进度 ${progress.cleaned}/${CLEAN_SPOTS.length} · 点按收拾，滑动擦灰`,38,693,644,40,21,SAGE,this.page,true);
     REPAIRS.forEach((r,i)=>{
       const done=this.save.renovation.repairs[r.id];
       if(done){this.text('✓ '+r.result,38+i*219,753,206,66,22,SAGE,this.page,true);return;}
@@ -2458,15 +2462,15 @@ export class AtelierGame extends Component {
   private freeAlbum() {
     this.image('album-background',0,84,720,1056);this.chrome();
     this.text('MY HANDMADE COLLECTION',246,112,240,26,14,INK,this.page,true);
-    this.text('每一条，都是自己的喜欢',179,137,360,49,31,INK,this.page,true);
-    this.text('完成的作品都会保留，售出后也能回来欣赏。',167,189,390,33,19,INK,this.page,true);
+    this.text('每一条，都是自己的喜欢',114,144,492,49,31,INK,this.page,true);
+    this.text('作品售出后，也能回来欣赏。',95,201,530,36,21,INK,this.page,true);
     const works=this.save.commerce.works.slice().reverse(),pages=Math.max(1,Math.ceil(works.length/6));this.galleryPage=Math.max(0,Math.min(this.galleryPage,pages-1));
     works.slice(this.galleryPage*6,this.galleryPage*6+6).forEach((work,i)=>{
       const x=73+i%2*297,y=277+Math.floor(i/2)*238,n=this.box('DIY collection '+work.id,x,y,280,224);
       this.image('album-live-card',0,0,280,224,n);
       this.bracelet(work.beads,140,77,58,n,work.beadSize,work.beadSizes,work.charm,work.beadFacings);
-      this.text(work.name,47,144,187,35,23,INK,n,true);
-      this.text(work.status==='ready'?'待上架':work.status==='listing'?'橱窗在售':'已售 · '+work.buyer,16,187,248,29,18,SAGE,n,true);
+      this.text(wrapText(work.name,230,20),21,137,238,51,18,INK,n,true);
+      this.text(work.status==='ready'?'待上架':work.status==='listing'?'橱窗在售':'已售 · '+work.buyer,16,191,248,26,18,SAGE,n,true);
       this.bindTap(n,()=>this.freeWorkPreview(work.id));this.accessibleButton('欣赏作品 · '+work.id,()=>this.freeWorkPreview(work.id));
     });
     if(!works.length){this.emptyArt('album',280,406,160);this.text('你的第一件作品，将从这里开始。',70,668,580,70,30,SAGE,this.page,true);}
@@ -2560,7 +2564,7 @@ export class AtelierGame extends Component {
     this.button(line===records.length-1?'返回珍藏':'下一句  →',396,1180,242,56,()=>line===records.length-1?back():this.collectionStory(line+1),stage,true);
   }
   private journal() {
-    this.text('OUR LITTLE MEMORIES',48,136,624,28,18,MUTED);
+    this.text('OUR LITTLE MEMORIES',137,136,330,28,18,MUTED);
     this.text('已读 '+this.save.seenStories.length+' / '+STORIES.length,480,136,192,28,18,MUTED,this.page,true);
     this.text('把自己的名字，写进明天',48,180,624,58,38);
     this.button('故事路线 · 解锁',48,266,300,64,()=>this.navigate('storyMap'));
@@ -2714,7 +2718,7 @@ export class AtelierGame extends Component {
     const blocker=this.rect('Modal backdrop',0,0,720,1280,'#403a2cc4',this.overlay,0);blocker.addComponent(BlockInputEvents);
     this.clear(this.notices);this.toastGeneration++;
     const paper=this.rect('Dialog paper',60,230,600,820,PAPER,this.overlay,THEME.dialogRadius,'#c7b18b');this.skin(paper,'pencil-ui-panel','#ffffff',THEME.dialogRadius);
-    this.text(title,136,253,436,70,32,INK,this.overlay);
+    this.text(title,148,247,424,76,30,INK,this.overlay);
     this.button('×',579,250,58,54,()=>this.dismiss(),this.overlay);
     // Callers finish adding their content before measuring the native nodes.
     this.scheduleOnce?.(()=>{
@@ -2738,8 +2742,9 @@ export class AtelierGame extends Component {
     this.closeModal();if(this.screen==='packing')this.render();
   }
   private info(title:string,body:string) {
-    const height=Math.min(580,Math.max(90,wrapText(body,520,28).split('\n').length*42));
-    this.dialog('info',title);this.text(body,100,355,520,height,28,INK,this.overlay,true);this.button('收好了',150,385+height,420,62,()=>this.closeModal(),this.overlay,true);
+    const size=body.length>150?24:28,lines=wrapText(body,512,size+2);
+    const height=Math.min(615,Math.max(94,lines.split('\n').length*Math.round(size*1.5)+12));
+    this.dialog('info',title);this.text(lines,100,350,520,height,size,INK,this.overlay,true);this.button('收好了',150,386+height,420,62,()=>this.closeModal(),this.overlay,true);
   }
   private inventory() {
     this.dialog('inventory','我的材料盒');
@@ -2750,7 +2755,7 @@ export class AtelierGame extends Component {
       this.image(this.materialArt(i),x+20,y,76,76,list.content);this.text(m.name,x,y+78,120,30,18,INK,list.content,true);
       this.text(this.save.materialUnlocked[i]?'可用 '+materialStock(this.save,i):'未解锁',x,y+109,120,28,18,MUTED,list.content,true);
     });
-    this.text('三消获得后解锁 · 已用尽的材料可再次采集\n旧存档材料与成品已保留，DIY 仅使用采集所得',100,921,520,52,19,MUTED,this.overlay,true);
+    this.text('三消获得的珠材会存进材料盒。\n用完后，可以再去采珠。',100,916,520,58,19,MUTED,this.overlay,true);
     this.button('去采珠',130,989,460,59,()=>{this.closeModal();this.matchIntro();},this.overlay,true);
   }
   private settings() {
@@ -2770,7 +2775,7 @@ export class AtelierGame extends Component {
     row('操作音效  '+(this.save.sound?'开启':'关闭'),923,()=>{this.toggleSound();this.persist();this.settings();});
     row('减少动态效果  '+(this.save.reduced?'开启':'关闭'),1088,()=>{this.save.reduced=!this.save.reduced;this.persist();this.settings();});
     row('导出 / 导入存档',1256,()=>this.saveDialog());
-    row('玩法说明',1425,()=>this.info('小店的日常','采珠：交换相邻珠子，三连或 2×2 同色方块可消。通关按阶段得13～18颗珠材，未过关保留六成（向下取整），每次3～4种，优先发放消除最多的材质。提前退出或重开不发本关奖励。\n手作：珠子种类和数量自由搭配，保存时按实际用料扣除。\n定制：顾客随机来访，接单后按风格制作；达标后交付并收款，也可交付已有成品。\n售珠：作品上架橱窗，初始最高可定建议价的120%，每10口碑多1%，300口碑达150%；定价越高等候越久。售出后到「已售」点击收钱。\n音乐：设置中点选切歌，拖动音量条调节。\n装修：先免费打扫，再用金币修屋与添置家具，每件家具可升至3级。\n故事：累计售出作品推进主线，家具解锁支线。\n电脑：Esc 返回，F 全屏；方向键、空格操作棋盘。'));
+    row('玩法说明',1425,()=>this.info('小店的日常','采珠：交换相邻珠子，三连或 2×2 可消除。通关得 13～18 颗，失败保留六成，提前离开无奖励。\n\n手作：首件作品免费，之后按实际用料扣除。定制达标后可交新作品，也可交已有成品。\n\n售珠：设价后上架，售价越高等候越久。作品售出后，到「已售」收钱。\n\n装修与故事：打扫后可升级家具。售出作品推进主线，升级家具解锁支线。\n\n电脑操作：Esc 返回，F 全屏；方向键和空格操作棋盘。'));
     row('我们的故事',1597,()=>this.navigate('journal'));
     const restart=this.box('Button: 重新开始',92.12,(1853-428)*.47,1081*.47,151*.47,panel);
     this.text('重新开始',108,0,336,151*.47,27,'#fff6e4',restart,true);
@@ -2797,7 +2802,7 @@ export class AtelierGame extends Component {
     const panel=this.box('Music floral panel',18,173,684.32,911.8,this.overlay);
     this.image('music-panel',0,0,684.32,911.8,panel);
     this.text('小店的背景音乐',215,75,280,50,33,INK,panel,true);
-    this.text('点击曲名切换 · 播完自动播放下一首',165,144,380,35,20,INK,panel,true);
+    this.text('点选曲名切换，播放结束会自动换曲',108,144,468,39,20,INK,panel,true);
     const paintedButton=(name:string,x:number,y:number,w:number,h:number,action:()=>void)=>{
       const node=this.box('Button: '+name,x,y,w,h,panel);
       this.bindTap(node,()=>{if(!this.busy){this.play();action();}});this.accessibleButton(name,action,panel);return node;
@@ -2836,7 +2841,7 @@ export class AtelierGame extends Component {
     const next=paintedButton('下一首',358.14,742.61,253.8,66.27,()=>{this.nextMusic();this.musicDialog(fromPause);});
     this.text('下一首',12,0,230,66,27,'#fffbed',next,true);
     if(fromPause){const back=paintedButton('返回暂停',159,832,390,34,()=>this.pauseMatch());this.text('返回暂停',0,0,390,34,20,INK,back,true);}
-    else this.text('首次点选后开始播放 · 音乐与操作音效独立',157,832,395,34,18,INK,panel,true);
+    else this.text('音乐与操作音效可分别调整',109,832,466,38,19,INK,panel,true);
     paintedButton('×',592.2,31.96,65.8,65.8,()=>this.dismiss());
   }
   private saveDialog() {

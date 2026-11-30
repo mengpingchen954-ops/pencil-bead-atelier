@@ -51,7 +51,9 @@ test('opening a modal clears notices and compact info measures actual nodes afte
  g.info('体力','每三分钟恢复一点。');assert.equal(g.notices.children.length,0);
  flush();const paper=g.overlay.children.find(n=>n.name==='Dialog paper');
  assert.ok(paper.getComponent(UITransform).contentSize.height<400);
- const title=g.overlay.getComponentsInChildren(Label).find(l=>l.string==='体力');assert.equal(title.node.position.x,136);
+ const title=g.overlay.getComponentsInChildren(Label).find(l=>l.string==='体力'),close=g.overlay.getChildByName('Button: ×');
+ assert.ok(title.node.position.x+title.node.getComponent(UITransform).contentSize.width<close.position.x);
+ assert.equal(title.node.position.x+title.node.getComponent(UITransform).contentSize.width/2,360);
 });
 test('craft returns to its actual source and a one-page collection has no paging actions',()=>{
  for(const source of ['home','orders','album','storyMap']){
