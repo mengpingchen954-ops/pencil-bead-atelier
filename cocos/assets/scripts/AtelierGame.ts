@@ -262,7 +262,7 @@ export class AtelierGame extends Component {
       story: this.modal === 'story' ? { id: STORIES[this.storyIndex].id, line: this.storyLine } : null };
   }
   private savedPage():Page {
-    return rules.pendingDelivery(this.save)?'delivery':this.save.firstWorkFree&&this.save.firstSteps?.craft?'craft':this.save.started?'home':'cover';
+    return rules.pendingDelivery(this.save)?'delivery':this.save.started?'home':'cover';
   }
   private onHide() { this.cancelMusicTap();this.persist(); this.video?.pause(); this.sound.pause(); this.music?.setHidden(true); }
   private onShow() { this.tickEnergy(); this.tickSales();this.tickCustomers();this.music?.setHidden(false); }
