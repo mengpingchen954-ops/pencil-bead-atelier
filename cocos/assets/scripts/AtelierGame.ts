@@ -186,8 +186,7 @@ export class AtelierGame extends Component {
     this.screen = this.savedPage();
     const critical=this.screen==='cover'?['pencil-cover']:this.screen==='home'?['pencil-home-page']:this.screen==='craft'?['pencil-diy-stage','pencil-diy-plate']:['pencil-paper','pencil-frame'];
     const loaded=await Promise.all(critical.filter(key=>ART_PATHS[key]).map(key=>this.loadFrame(key)));
-    // Keep the first frame responsive. Sound effects are fetched on idle and still load lazily on first use.
-    this.scheduleOnce(()=>{if(!this.disposed)void this.prepareSounds();},2);
+    // Sound effects load lazily on first use so startup never waits on audio decoding.
     if(this.disposed)return;
     if(loaded.some(frame=>!frame)){
       (globalThis as any).atelierLoadFailure?.();
