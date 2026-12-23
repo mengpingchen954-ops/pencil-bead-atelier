@@ -1948,6 +1948,10 @@ export class AtelierGame extends Component {
       this.accessibleButton(`${this.hint.includes(i)?'提示格 ':''}第${Math.floor(i/8)+1}行第${i%8+1}列 ${MATERIALS[this.boardType(type)].name}${special?' '+(special==='burst'?'花束珠':'丝线珠'):''}${obstacle?' '+(obstacle==='paper'?'纸袋':'线结'):''}`,()=>this.boardClick(i));
     });
     this.drawObstacles(s.obstacles);
+    this.rect('Match footer',38,976,644,172,'#faf4e8',this.page,10,'#d4c3a3');
+    for(let i=1;i<6;i++)this.rect('Match collected divider '+i,44+i*109,985,1,65,'#e3d5bd',this.page,0);
+    this.rect('Match footer row divider',44,1050,632,1,'#e3d5bd',this.page,0);
+    for(let i=1;i<4;i++)this.rect('Match tool divider '+i,38+i*165,1058,1,77,'#e3d5bd',this.page,0);
     s.collected.forEach((count: number,i: number)=>{this.image(this.materialArt(this.boardType(i)),44+i*109,991,43,43);this.text(String(count),88+i*109,989,53,49,25,INK,this.page,true);});
     ['hammer','bloom','shuffle','hint'].forEach((id,i)=>{
       const names=['小木槌','花开十字','重新排珠','灵感提示'];
