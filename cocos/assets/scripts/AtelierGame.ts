@@ -1942,6 +1942,8 @@ export class AtelierGame extends Component {
     });
     this.rect('Board shadow',35,333,650,640,'#cbb58e',this.page,22);
     this.rect('Board frame',39,330,642,642,'#d8c49f',this.page,20,'#ad8a60');
+    this.rect('Board paper grid',48,340,624,624,'#fbf6ea',this.page,0,'#d7c5a5');
+    for(let i=0;i<=8;i++){this.rect('Board grid vertical '+i,48+i*78,340,1,624,'#dfcfb4',this.page,0);this.rect('Board grid horizontal '+i,48,340+i*78,624,1,'#dfcfb4',this.page,0);}
     s.board.forEach((type: number,i: number)=>{
       const n=this.makeBoardBead(i,type,s.specials?.[i]||'');this.boardNodes.push(n);this.bindBoard(n,i);
       const special=s.specials?.[i],obstacle=s.obstacles?.[i];
