@@ -1940,8 +1940,8 @@ export class AtelierGame extends Component {
       this.text(g.label,x+60,209,width-78,39,20,MUTED);
       this.goalLabels.push(this.text(`${Math.min(g.current,g.target)} / ${g.target}`,x+8,252,width-26,44,28,g.current>=g.target?SAGE:INK,this.page,true));
     });
-    this.rect('Board shadow',35,333,650,640,'#cbb58e',this.page,22);
-    this.rect('Board frame',39,330,642,642,'#d8c49f',this.page,20,'#ad8a60');
+    this.rect('Board shadow',29,323,662,649,'#cbb58e',this.page,24);
+    this.rect('Board frame',29,320,662,652,'#d8c49f',this.page,24,'#ad8a60');
     this.rect('Board paper grid',48,340,624,624,'#fbf6ea',this.page,0,'#d7c5a5');
     for(let i=0;i<=8;i++){this.rect('Board grid vertical '+i,48+i*78,340,1,624,'#dfcfb4',this.page,0);this.rect('Board grid horizontal '+i,48,340+i*78,624,1,'#dfcfb4',this.page,0);}
     s.board.forEach((type: number,i: number)=>{
