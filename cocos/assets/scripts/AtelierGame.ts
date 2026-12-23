@@ -262,7 +262,7 @@ export class AtelierGame extends Component {
       story: this.modal === 'story' ? { id: STORIES[this.storyIndex].id, line: this.storyLine } : null };
   }
   private savedPage():Page {
-    return rules.pendingDelivery(this.save)?'delivery':this.save.started?'home':'cover';
+    return rules.pendingDelivery(this.save)?'delivery':this.save.firstWorkFree&&this.save.firstSteps?.craft?'craft':this.save.started?'home':'cover';
   }
   private onHide() { this.cancelMusicTap();this.persist(); this.video?.pause(); this.sound.pause(); this.music?.setHidden(true); }
   private onShow() { this.tickEnergy(); this.tickSales();this.tickCustomers();this.music?.setHidden(false); }
@@ -1866,6 +1866,7 @@ export class AtelierGame extends Component {
   }
   private matchIntro() {
     if(this.busy)return;
+    if(this.save.firstWorkFree&&this.save.firstSteps?.craft){this.navigate('craft');return this.toast('完成并保存第一件作品后，就能玩三消采珠。');}
 
     const preview=rules.newSession(42,this.save.level);
     preview.materialTypes.forEach(type=>{void this.loadFrame(this.materialArt(type));});
@@ -1890,6 +1891,7 @@ export class AtelierGame extends Component {
   }
   private async startMatch() {
     if(this.busy)return;
+    if(this.save.firstWorkFree&&this.save.firstSteps?.craft)return this.matchIntro();
 
     if(rules.refreshEnergy(this.save).energy<1){this.toast('体力不足');return;}
     this.setBusy(true);
