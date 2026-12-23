@@ -693,7 +693,7 @@ export class AtelierGame extends Component {
   private firstGuide() {
     if(this.modal)return;
     const find=(name:string)=>this.page.children.find(n=>n.name===name),steps=this.save.firstSteps||{};
-    if(this.screen==='home'&&!steps.firstGather&&!this.availableMaterials)this.guide(find('Button: 消除采珠'),'三消获得制作珠材');
+
     if(this.screen==='match'&&this.session?.level===1&&this.session.moves===rules.levelConfig(1).moves)this.hint=rules.findMove(this.session.board)||[];
     if(this.screen==='craft'&&!this.save.commerce.works.length){
       if(this.workingDraft.every(t=>t===null)){
