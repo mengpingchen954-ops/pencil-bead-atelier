@@ -180,14 +180,14 @@ export class AtelierGame extends Component {
     this.text('正在打开奶奶的旧珠盒…', 70, 590, 580, 70, 30, SAGE, this.page, true);
     try { this.save = rules.refreshEnergy(rules.normalizeSave(JSON.parse(sys.localStorage.getItem(rules.SAVE_KEY) || 'null'))); }
     catch { this.save = rules.freshSave(); }
-    this.save.sound=true;
     this.music=new BackgroundMusic(this.node.addComponent(AudioSource),undefined,()=>this.toast('这首音乐暂时没有加载成功，请选择另一首。'),track=>{
       this.save.music.track=track;this.persist();if(this.modal==='music')this.musicDialog(this.musicFromPause);
     });
     this.screen = this.savedPage();
-    const critical=this.screen==='cover'?['pencil-cover']:this.screen==='home'?['pencil-home-page','pencil-navigation','pencil-resource-beads','pencil-resource-coins','pencil-resource-energy','icon-home','icon-orders','icon-craft','icon-chair','icon-album']:this.screen==='craft'?['pencil-diy-stage','pencil-diy-plate']:['pencil-paper','pencil-frame'];
+    const critical=this.screen==='cover'?['pencil-cover']:this.screen==='home'?['pencil-home-page']:this.screen==='craft'?['pencil-diy-stage','pencil-diy-plate']:['pencil-paper','pencil-frame'];
     const loaded=await Promise.all(critical.filter(key=>ART_PATHS[key]).map(key=>this.loadFrame(key)));
-    void this.prepareSounds();
+    // Keep the first frame responsive. Sound effects are fetched on idle and still load lazily on first use.
+    this.scheduleOnce(()=>{if(!this.disposed)void this.prepareSounds();},2);
     if(this.disposed)return;
     if(loaded.some(frame=>!frame)){
       (globalThis as any).atelierLoadFailure?.();
@@ -318,6 +318,7 @@ export class AtelierGame extends Component {
     catch { if (!this.storageFailed) this.toast('当前设备无法保存，请先导出进度。'); this.storageFailed = true; }
   }
   private async prepareSounds() {
+    if(!this.save.sound)return;
     const names=['tap','land','clear','special','success','chain-1','chain-2','chain-3','bead-glass-1','bead-glass-2','bead-glass-3','bead-metal-1','bead-wood-1'];
     await Promise.all(names.map(name=>new Promise<void>(resolve=>{
       resources.load('audio/'+name,AudioClip,(error,clip)=>{
