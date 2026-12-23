@@ -1940,8 +1940,8 @@ export class AtelierGame extends Component {
       this.text(g.label,x+60,209,width-78,39,20,MUTED);
       this.goalLabels.push(this.text(`${Math.min(g.current,g.target)} / ${g.target}`,x+8,252,width-26,44,28,g.current>=g.target?SAGE:INK,this.page,true));
     });
-    this.rect('Board shadow',29,323,662,649,'#cbb58e',this.page,24);
-    this.rect('Board frame',29,320,662,652,'#d8c49f',this.page,24,'#ad8a60');
+    this.rect('Board shadow',33,326,654,646,'#cbb58e',this.page,22);
+    this.rect('Board frame',35,324,650,648,'#d8c49f',this.page,22,'#ad8a60');
     this.rect('Board paper grid',48,340,624,624,'#fbf6ea',this.page,0,'#d7c5a5');
     for(let i=0;i<=8;i++){this.rect('Board grid vertical '+i,48+i*78,340,1,624,'#dfcfb4',this.page,0);this.rect('Board grid horizontal '+i,48,340+i*78,624,1,'#dfcfb4',this.page,0);}
     s.board.forEach((type: number,i: number)=>{
@@ -1950,14 +1950,14 @@ export class AtelierGame extends Component {
       this.accessibleButton(`${this.hint.includes(i)?'提示格 ':''}第${Math.floor(i/8)+1}行第${i%8+1}列 ${MATERIALS[this.boardType(type)].name}${special?' '+(special==='burst'?'花束珠':'丝线珠'):''}${obstacle?' '+(obstacle==='paper'?'纸袋':'线结'):''}`,()=>this.boardClick(i));
     });
     this.drawObstacles(s.obstacles);
-    this.rect('Match footer',34,976,652,172,'#fff9ef',this.page,10,'#c9b693');
-    for(let i=1;i<6;i++)this.rect('Match collected divider '+i,44+i*109,985,2,65,'#d2c0a0',this.page,0);
-    this.rect('Match footer row divider',44,1050,632,2,'#d2c0a0',this.page,0);
-    for(let i=1;i<4;i++)this.rect('Match tool divider '+i,38+i*165,1058,2,77,'#d2c0a0',this.page,0);
-    s.collected.forEach((count: number,i: number)=>{this.image(this.materialArt(this.boardType(i)),44+i*109,991,43,43);this.text(String(count),88+i*109,989,53,49,25,INK,this.page,true);});
+    this.rect('Match footer',42,976,636,172,'#fff9ef',this.page,10,'#c9b693');
+    for(let i=1;i<6;i++)this.rect('Match collected divider '+i,50+i*106,985,2,65,'#d2c0a0',this.page,0);
+    this.rect('Match footer row divider',50,1050,620,2,'#d2c0a0',this.page,0);
+    for(let i=1;i<4;i++)this.rect('Match tool divider '+i,44+i*159,1058,2,77,'#d2c0a0',this.page,0);
+    s.collected.forEach((count: number,i: number)=>{this.image(this.materialArt(this.boardType(i)),50+i*106,991,43,43);this.text(String(count),94+i*106,989,53,49,25,INK,this.page,true);});
     ['hammer','bloom','shuffle','hint'].forEach((id,i)=>{
       const names=['小木槌','花开十字','重新排珠','灵感提示'];
-      const button=this.button(names[i]+(id==='hint'?'':` ${s.tools[id]}`),38+i*165,1063,149,64,()=>this.selectTool(id),this.page,this.tool===id,id==='hint'||s.tools[id]>0);
+      const button=this.button(names[i]+(id==='hint'?'':` ${s.tools[id]}`),44+i*159,1063,143,64,()=>this.selectTool(id),this.page,this.tool===id,id==='hint'||s.tools[id]>0);
       const label=button.getComponentsInChildren(Label)[0];
       label.string=['敲珠','十字','重排','提示'][i]+(id==='hint'?'':` ${s.tools[id]}`);label.fontSize=30;label.lineHeight=38;
     });
@@ -1967,7 +1967,7 @@ export class AtelierGame extends Component {
     const p=this.boardPos(i,false),active=this.selected===i||this.hint.includes(i);
     const n=this.box('Cell '+i,p.x,row===undefined?-p.y:BOARD_Y+row*CELL,72,72);
     if(active)this.ellipse('Selected bead',36,36,34,34,'#f5dfa530',n,GOLD);
-    this.image(this.materialArt(this.boardType(type)),-2,-2,76,76,n);
+    this.image(this.materialArt(this.boardType(type)),-1,-1,74,74,n);
     if(special)this.drawSpecial(n,special);
     return n;
   }
