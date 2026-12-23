@@ -262,7 +262,7 @@ export class AtelierGame extends Component {
       story: this.modal === 'story' ? { id: STORIES[this.storyIndex].id, line: this.storyLine } : null };
   }
   private savedPage():Page {
-    return rules.pendingDelivery(this.save)?'delivery':this.save.firstWorkFree?'craft':this.save.started?'home':'cover';
+    return rules.pendingDelivery(this.save)?'delivery':this.save.started?'home':'cover';
   }
   private onHide() { this.cancelMusicTap();this.persist(); this.video?.pause(); this.sound.pause(); this.music?.setHidden(true); }
   private onShow() { this.tickEnergy(); this.tickSales();this.tickCustomers();this.music?.setHidden(false); }
@@ -693,8 +693,7 @@ export class AtelierGame extends Component {
   private firstGuide() {
     if(this.modal)return;
     const find=(name:string)=>this.page.children.find(n=>n.name===name),steps=this.save.firstSteps||{};
-    if(this.screen==='home'&&this.save.firstWorkFree)this.guide(find('Button: 自由 DIY'),'先完成你的第一件作品');
-    else if(this.screen==='home'&&!steps.firstGather&&!this.availableMaterials)this.guide(find('Button: 消除采珠'),'三消获得制作珠材');
+    if(this.screen==='home'&&!steps.firstGather&&!this.availableMaterials)this.guide(find('Button: 消除采珠'),'三消获得制作珠材');
     if(this.screen==='match'&&this.session?.level===1&&this.session.moves===rules.levelConfig(1).moves)this.hint=rules.findMove(this.session.board)||[];
     if(this.screen==='craft'&&!this.save.commerce.works.length){
       if(this.workingDraft.every(t=>t===null)){
@@ -1867,9 +1866,7 @@ export class AtelierGame extends Component {
   }
   private matchIntro() {
     if(this.busy)return;
-    if(this.save.firstWorkFree){
-      this.navigate('craft');return this.toast('完成并保存第一件作品后，就能玩三消采珠。');
-    }
+
     const preview=rules.newSession(42,this.save.level);
     preview.materialTypes.forEach(type=>{void this.loadFrame(this.materialArt(type));});
     this.dialog('intro',`第 ${this.save.level} 关 · ${preview.title}`);
@@ -1893,7 +1890,7 @@ export class AtelierGame extends Component {
   }
   private async startMatch() {
     if(this.busy)return;
-    if(this.save.firstWorkFree)return this.matchIntro();
+
     if(rules.refreshEnergy(this.save).energy<1){this.toast('体力不足');return;}
     this.setBusy(true);
     const preview=rules.newSession(42,this.save.level);
