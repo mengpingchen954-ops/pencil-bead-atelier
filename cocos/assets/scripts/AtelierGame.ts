@@ -799,7 +799,7 @@ export class AtelierGame extends Component {
     this.hitButton('查看售珠橱窗',73,730,278,114,()=>this.navigate('orders'));
     this.hitButton('作品展示',369,730,278,114,()=>this.navigate('album'));
     this.hitButton('自由 DIY',73,862,278,114,()=>this.navigate('craft'));
-    this.hitButton('消除采珠',369,862,278,114,()=>this.matchIntro());
+    this.hitButton('消除采珠',369,862,278,114,()=>this.matchIntro(true));
 
     const pending=pendingStory(this.save);
     const storyLabel=seaVisitReady(this.save)?'小满回来了 · 看旅行留影':this.save.orderId==='sea'&&!this.save.completed.includes('sea')?'听听她的故事 · 小满的第一次旅行':pending?'继续剧情 · '+pending.title:'翻阅我们的故事';
@@ -1864,9 +1864,9 @@ export class AtelierGame extends Component {
       if(this.save.completed.includes('daisy'))this.button('重温出发前的聊天',135,928,450,60,()=>this.seaChat(),this.overlay);
     }
   }
-  private matchIntro() {
+  private matchIntro(fromHome=false) {
     if(this.busy)return;
-    if(this.save.firstWorkFree&&this.save.firstSteps?.craft){this.navigate('craft');return this.toast('完成并保存第一件作品后，就能玩三消采珠。');}
+    if(!fromHome&&this.save.firstWorkFree&&this.save.firstSteps?.craft){this.navigate('craft');return this.toast('完成并保存第一件作品后，就能玩三消采珠。');}
 
     const preview=rules.newSession(42,this.save.level);
     preview.materialTypes.forEach(type=>{void this.loadFrame(this.materialArt(type));});
@@ -1891,7 +1891,7 @@ export class AtelierGame extends Component {
   }
   private async startMatch() {
     if(this.busy)return;
-    if(this.save.firstWorkFree&&this.save.firstSteps?.craft)return this.matchIntro();
+
 
     if(rules.refreshEnergy(this.save).energy<1){this.toast('体力不足');return;}
     this.setBusy(true);
